@@ -1,4 +1,10 @@
+import type { LineCounts } from '../digest/counts.js';
 import type { Status } from '../status.js';
+
+function summary(c: LineCounts | null): string {
+  if (!c) return '—';
+  return `${c.ok} ok · ${c.retry} retry · ${c.fail} fail${c.bad ? ` · ${c.bad} bad` : ''}`;
+}
 
 export function StatusBoard({ status }: { status: Status }) {
   return (
@@ -19,8 +25,10 @@ export function StatusBoard({ status }: { status: Status }) {
         <p class="mute">nothing in runs/</p>
       ) : (
         <ul>
-          {status.nights.map((n) => (
-            <li>{n}</li>
+          {status.nights.map(({ night, counts }) => (
+            <li>
+              <a href={`/digest/${night}`}>{night}</a> <span class="mute">{summary(counts)}</span>
+            </li>
           ))}
         </ul>
       )}
