@@ -42,5 +42,12 @@ export function createApp(config: RigConfig = loadConfig(), deps: { readNight?: 
     );
   });
 
+  app.get('/api/digest/:night', (c) => {
+    const night = c.req.param('night');
+    // Only a date may reach the reader: it becomes a file name under runsDir.
+    const digest = /^\d{4}-\d{2}-\d{2}$/.test(night) ? read(config.runsDir, night) : null;
+    return digest ? c.json(digest) : c.json({ error: 'no such night' }, 404);
+  });
+
   return app;
 }
